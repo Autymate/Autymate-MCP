@@ -8,6 +8,7 @@
     "url": "https://www.autymate.com"
   },
   "homepage": "https://www.autymate.com",
+  "repository": "https://github.com/Autymate/Autymate-MCP",
   "license": "MIT",
   "keywords": ["autymate", "quickbooks", "accounting", "bookkeeping", "automation"],
   "icon": "./icon.png",

@@ -1,0 +1,14 @@
+{
+  "name": "autymate",
+  "description": "Autymate's plugin for Claude: a reference to Autymate's MCP server and read-only guides for using it.",
+  "owner": {
+    "name": "Autymate",
+    "url": "https://www.autymate.com"
+  },
+  "plugins": [
+    {
+      "name": "autymate",
+      "source": "./"
+    }
+  ]
+}

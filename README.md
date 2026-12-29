@@ -36,6 +36,22 @@ There are no scripts, hooks, commands, agents or local servers. The plugin conta
 - An owner of your organization can turn AI assistants off for it. While they are off, nobody in it can connect,
   and turning them off also ends connections already made.
 
+## Installing
+
+In Claude Code, type:
+
+```
+/plugin install autymate --marketplace Autymate/Autymate-MCP
+```
+
+That form needs Claude Code 2.1.275 or later. From a shell, the same install is:
+
+```
+claude plugin install autymate --marketplace Autymate/Autymate-MCP
+```
+
+which needs Claude Code 2.1.292 or later.
+
 ## Connecting
 
 Claude asks you to connect, and opens or links to Autymate's own sign-in page. Its address starts with
