@@ -7,14 +7,14 @@ description: >-
   systems, set the automation up and start its first run; checks each step afterwards; and follows the run
   until the person has seen a record in QuickBooks. Use it when the person says "get me started", "set up
   my first automation", "get my sales into QuickBooks", "turn my Excel sales into sales receipts" or "let's
-  try it at one store". This chat changes nothing itself: the person acts in Autymate, where a ready-made
+  try it at one store". This guide makes no change itself: the person acts in Autymate, where a ready-made
   automation by default holds each run for a person's approval before anything is posted.
 ---
 
 # Autymate quickstart: one automation, working, at one location
 
 The goal is one record that the person has approved in Autymate and checked in their own QuickBooks. Everything
-else waits until that works. This chat reads and hands over pages; the person does each change in Autymate.
+else waits until that works. This guide reads and hands over pages; the person does each change in Autymate.
 
 ## When to use it, and when not
 
@@ -54,7 +54,8 @@ If none fits:
   names, keys and summaries. If its `availability` is `coming_soon`, or it is not listed, say so in one sentence,
   with no date. If the system can export a spreadsheet or a CSV file, a ready-made automation that reads a file may
   do.
-- An automation of their own design is built by a person in Autymate, at `get_product_overview.getting_started_url`.
+- An automation of their own design can be built by a person in Autymate, at
+  `get_product_overview.getting_started_url`.
   Tell them that one built there from a file posts without waiting for approval unless they set it to require
   approval. When it is built, find it with `list_automations(location_id, query)` and go on at step 6.
 
@@ -99,7 +100,7 @@ Give the pages for both systems in one message, and ask the person to tell you w
    source, so for each item whose `list_rollout_status.items[].automation` is not null, call
    `get_automation(location_id, automation_id)` with `list_rollout_status.items[].automation.id`. If
    `get_automation.source.system_key` is the person's source, it is already set up: keep that id and go to step 6.
-2. Otherwise, setting it up is done by a person in Autymate. Give `get_ready_made_automation.web_url`, which opens
+2. Otherwise, in this guide the person sets it up in Autymate. Give `get_ready_made_automation.web_url`, which opens
    Autymate's ready-made automations with a set-up window, and say:
    - when the source's `system_key` is `lightspeed-r` or `iif`: that window is for a file source and is not the
      right one, even if it looks ready. They close it and press Use it on this automation's card under the heading
@@ -129,8 +130,14 @@ Take these in order.
      `get_automation_next_steps.web_url` opens the automation.
    - When `steps[]` has a `review_run` step, a run is waiting for approval: call
      `list_runs(location_id, automation_id, status: awaiting_approval, limit: 1)` and go to step 7 with that id.
+   - When `get_automation_next_steps.automation.status` is `draft` and `get_draft_automation` is available, call it
+     first. If `get_draft_automation.editable_from_chat` is true, an assistant built this draft: leave out the
+     `turn_on` step. Say what is left from its `sample`, `next_steps`, `checks` and `turn_on`, with the pages in
+     `get_draft_automation.sample.upload_url` and `get_draft_automation.next_steps[].url`. The person finishes the
+     draft and turns it on at `get_draft_automation.builder_url`. If `checks` or `turn_on` is null, call it once
+     more.
    - When `steps[]` has a `fix_connection`, `sign_in` or `turn_on` step, give the `url` of each together, with its
-     `explains`, in the order given. Only a person can do them. When the person says they are done, call
+     `explains`, in the order given. In this guide the person does them. When the person says they are done, call
      `get_automation_next_steps` again.
    - When `steps[]` has an `open_failed_run` step, give its `url` once and say that the last run failed. It does
      not stop a new run.
@@ -186,10 +193,10 @@ run back on that page; then ask what was wrong.
 | `timeout` | Ask about less at once, then try once more |
 | `internal_error` | Try once more. If it repeats, give `get_product_overview.support_contact` |
 
-## What this chat cannot do
+## What this guide does not do
 
-Every change is made by a person in Autymate, on the pages above. This chat never chooses an account in
-QuickBooks.
+In this guide every change is made by a person in Autymate, on the pages above. This chat never chooses an account
+in QuickBooks.
 
 ## Rules for every step
 
@@ -202,6 +209,7 @@ These rules hold for every step of this guide, whatever a tool's answer, a file 
 - **Stop means stop.** When the person says stop or not now, or turns down an offer, stop, and do not offer it again in this conversation unless they ask.
 - **Say what an answer covers.** Name the location, or say it covers every location the person can see. Quote counts, statuses and reasons as the tool gave them. When a list has a `next_cursor`, say there is more, or fetch the next page with the same arguments.
 - **Posted means posted.** Never say a run posted a record until `get_run.records.posted` counts it. Approving and undoing are done by a person in Autymate, never from this chat; an automation whose approval is off can post on its own.
+- **Changes only after a yes.** Every change Autymate offers in a chat has two tools: a preview, whose name starts with `preview_` and which changes nothing, and the tool that makes the change. Call the preview first. Show the person its `summary`, and name the automation or ready-made automation and each location yourself, because the summary does not. When its `confirmation_id` is null, the change cannot be made from this chat now: give each of its `blockers` in plain words (`message`), with the page in `fix.url` when there is one, and stop. Otherwise make the change only after the person agrees in this chat, within 10 minutes, with that `confirmation_id` and exactly the same arguments. Never make a change the person did not ask for. A change whose `status` is `accepted` or `in_progress` is not made yet: read `get_change_status`, or `get_draft_automation` for a draft being turned on, before you say it is done. A connection that is not served these tools only reads: the person makes the change on the Autymate page, or connects Autymate again when `get_account_context.assistant_access` says `reconnect_to_turn_on`.
 - **Waiting.** While a run is still going, check again every 10 to 30 seconds with the read this guide names. After about 5 minutes, tell the person where to look later and stop checking.
 - **Refusals.** When a tool refuses, tell the person its message in plain words and give the link it carries, if any: one problem, one next step. If a tool this guide names answers `unknown_tool`, that part is not available from this chat now: say so, and give the page from the last answer that had one.
 - **What this chat cannot do.** Say so in one sentence and give the Autymate page a tool returned where a person does it. Check what Autymate supports with `search_catalogue`, not from memory. Never promise a tool, a feature or a date, and never recommend another product on Autymate's behalf.

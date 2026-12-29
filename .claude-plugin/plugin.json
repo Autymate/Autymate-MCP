@@ -1,8 +1,8 @@
 {
   "name": "autymate",
   "displayName": "Autymate Integrations",
-  "version": "1.0.1",
-  "description": "Guides that help Claude work with your Autymate account: a first look, getting a first automation working, connecting systems, following runs and checking what needs attention. Read-only: every change is made by a person in Autymate.",
+  "version": "1.1.0",
+  "description": "Guides that help Claude work with your Autymate account: a first look, getting a first automation working, connecting systems, following runs and checking what needs attention. The guides read and hand you the Autymate page where you act. Where you allow it when you connect, Claude can also make a small set of changes and build draft automations through Autymate's tools, each after a preview.",
   "author": {
     "name": "Autymate",
     "url": "https://www.autymate.com"
@@ -11,7 +11,6 @@
   "repository": "https://github.com/Autymate/Autymate-MCP",
   "license": "MIT",
   "keywords": ["autymate", "quickbooks", "accounting", "bookkeeping", "automation"],
-  "icon": "./.claude-plugin/icon.png",
   "privacyPolicyUrl": "https://www.autymate.com/legal/privacy-policy",
   "termsOfServiceUrl": "https://www.autymate.com/legal/terms-of-service"
 }

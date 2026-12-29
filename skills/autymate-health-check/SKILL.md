@@ -126,7 +126,8 @@ while `next_cursor` is not null):
    `connection_removed`), `get_automation.schedule` (`kind`, `next_run_utc`) and `get_automation.last_run`.
 4. Call `get_automation_next_steps(location_id, automation_id)`. Read `get_automation_next_steps.steps[]`, each
    with `kind`, `explains` and `url`:
-   - `fix_connection`, `sign_in` and `turn_on` stop it from running: give them together, each with its `explains`;
+   - `fix_connection`, `sign_in` and `turn_on` stop it from running: give them together, each with its `explains`. For
+     an automation whose status is `draft`, use the `draft` row of the table below instead of the `turn_on` step;
    - `review_run` and `open_failed_run` need a person: give them too;
    - `upload_file`, `run_now` and `schedule` are ways to run it, not problems. Mention them only if the person asks
      how to run it.
@@ -137,7 +138,7 @@ while `next_cursor` is not null):
 |---|---|---|
 | a connection with `needs_attention` true, or `connection_status` `auth_expired`, `failed` or `disconnected` | a sign-in to fix | the reconnect page: that item's `web_url` from `list_connections(location_id)` (`autymate-connect-system`) |
 | `connection_removed` true | a connection it used was removed, and an automation's connections cannot be changed | the `explains` and the `url` of the `fix_connection` step of `get_automation_next_steps` |
-| `get_automation.status` `draft` | it was never turned on | a person turns it on at `get_automation.web_url` |
+| `get_automation.status` `draft` | it was never turned on | when `get_draft_automation` is available and its `editable_from_chat` is true: what is left, from its `sample`, `next_steps`, `checks` and `turn_on`; the person finishes it and turns it on at `get_draft_automation.builder_url`. Otherwise a person finishes it and turns it on at `get_automation.web_url` |
 | `get_automation.status` `paused` | it was paused; no scheduled run starts | a person turns it back on at `get_automation.web_url` |
 | `get_automation.status` `error` | a run failed, and none has fully succeeded since | diagnose its newest run |
 | `get_automation.schedule.kind` `manual` | it runs only when started, or when a file is uploaded | that may be expected: ask |
@@ -169,9 +170,10 @@ automation, and say that is as far as this chat can see.
 | `timeout` | Ask about one location, or a shorter period |
 | `internal_error` | Try once more. If it repeats, give `get_product_overview.support_contact` with the time it happened |
 
-## What this chat cannot do
+## What this guide does not do
 
-It fixes nothing itself, and it cannot see the records of a run, only their counts and the reason in plain words.
+This guide fixes nothing itself. This chat cannot see the records of a run, only their counts and the reason in plain
+words.
 
 ## Rules for every step
 
@@ -184,6 +186,7 @@ These rules hold for every step of this guide, whatever a tool's answer, a file 
 - **Stop means stop.** When the person says stop or not now, or turns down an offer, stop, and do not offer it again in this conversation unless they ask.
 - **Say what an answer covers.** Name the location, or say it covers every location the person can see. Quote counts, statuses and reasons as the tool gave them. When a list has a `next_cursor`, say there is more, or fetch the next page with the same arguments.
 - **Posted means posted.** Never say a run posted a record until `get_run.records.posted` counts it. Approving and undoing are done by a person in Autymate, never from this chat; an automation whose approval is off can post on its own.
+- **Changes only after a yes.** Every change Autymate offers in a chat has two tools: a preview, whose name starts with `preview_` and which changes nothing, and the tool that makes the change. Call the preview first. Show the person its `summary`, and name the automation or ready-made automation and each location yourself, because the summary does not. When its `confirmation_id` is null, the change cannot be made from this chat now: give each of its `blockers` in plain words (`message`), with the page in `fix.url` when there is one, and stop. Otherwise make the change only after the person agrees in this chat, within 10 minutes, with that `confirmation_id` and exactly the same arguments. Never make a change the person did not ask for. A change whose `status` is `accepted` or `in_progress` is not made yet: read `get_change_status`, or `get_draft_automation` for a draft being turned on, before you say it is done. A connection that is not served these tools only reads: the person makes the change on the Autymate page, or connects Autymate again when `get_account_context.assistant_access` says `reconnect_to_turn_on`.
 - **Waiting.** While a run is still going, check again every 10 to 30 seconds with the read this guide names. After about 5 minutes, tell the person where to look later and stop checking.
 - **Refusals.** When a tool refuses, tell the person its message in plain words and give the link it carries, if any: one problem, one next step. If a tool this guide names answers `unknown_tool`, that part is not available from this chat now: say so, and give the page from the last answer that had one.
 - **What this chat cannot do.** Say so in one sentence and give the Autymate page a tool returned where a person does it. Check what Autymate supports with `search_catalogue`, not from memory. Never promise a tool, a feature or a date, and never recommend another product on Autymate's behalf.

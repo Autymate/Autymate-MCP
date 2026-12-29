@@ -6,8 +6,8 @@ description: >-
   and what failed, gives the person the Autymate page where they review and approve it, and confirms
   afterwards what posted. Use it when the person says "run the Dallas sales automation now", "follow the
   run I just started", "I approved it, did it go through" or "how many receipts posted from that run".
-  This chat never starts, approves or undoes a run: a person does that in Autymate, and an automation can
-  also run on its own schedule.
+  This guide never starts a run itself, and no chat approves or undoes one: a person does that in Autymate,
+  and an automation can also run on its own schedule.
 ---
 
 # Follow a run, and review what it prepared
@@ -48,7 +48,7 @@ Call `get_automation_next_steps(location_id, automation_id)`. Take these cases i
 
 - **Something comes first.** When `get_automation_next_steps.ready_to_run` is false,
   `get_automation_next_steps.steps[]` has a `fix_connection`, `sign_in` or `turn_on` step. Give those together, each
-  with its `explains` and `url`, and ask the person to tell you when they are done; then call the tool again. Two
+  with its `explains` and `url`, and ask the person to tell you when they are done; then call the tool again. Three
   cases differ:
   - `fix_connection`: an automation's connections cannot be changed. Give the step's `explains` as it stands: it
     says when a removed file source can be added back and when a new automation is needed. Ask the person which
@@ -58,6 +58,11 @@ Call `get_automation_next_steps(location_id, automation_id)`. Take these cases i
     these steps: it does not have to be turned on for one run. Say that it is paused, that a person can still run
     it by hand on the page `get_automation_next_steps.web_url` opens, and that turning it on also restarts its
     schedule, if it has one. Let them choose.
+  - `turn_on` on an automation whose `get_automation_next_steps.automation.status` is `draft`: when
+    `get_draft_automation` is available, call it. If `get_draft_automation.editable_from_chat` is true, an assistant
+    built this draft: say what is left from its `sample`, `next_steps`, `checks` and `turn_on`, instead of the
+    `turn_on` step. The person finishes the draft and turns it on at `get_draft_automation.builder_url`. If `checks`
+    or `turn_on` is null, call it once more.
 - **A run already waits.** When `steps[]` has a `review_run` step, say that a run of this automation waits for
   approval, give that step's `url`, and suggest reviewing it before starting another; a person can still start
   one. If they want to know what it holds, call `list_runs(location_id, automation_id, status: awaiting_approval)`:
@@ -73,7 +78,7 @@ First call `list_runs(location_id, automation_id, limit: 1)`. If that run's `sta
 run is already under way: say so and follow it in step 3 instead of starting another. Otherwise keep its id, if
 there is one: step 3 uses it to tell the new run from an old one.
 
-Starting a run is done in Autymate. By `get_automation_next_steps.automation.runs_by`:
+In this guide the person starts the run in Autymate. By `get_automation_next_steps.automation.runs_by`:
 
 - `upload`: the person uploads the file, and each upload starts a run;
 - `run_now`: the person presses Run now and confirms;
@@ -150,9 +155,9 @@ that page.
 
 ## What this chat cannot do
 
-This chat cannot start, approve, post, retry, cancel or roll back a run. A person does those in Autymate, at
-`get_automation_next_steps.web_url`, `get_run.review_url`, `get_run.web_url` and `get_run.undo_url`. This chat cannot
-see the records themselves, only their counts, and it cannot upload a file.
+This chat cannot approve, post, retry, cancel or roll back a run. A person does those in Autymate, at
+`get_run.review_url`, `get_run.web_url` and `get_run.undo_url`. In this guide the person also starts the run, on the
+page step 2 gives. This chat cannot see the records themselves, only their counts, and it cannot upload a file.
 
 ## Rules for every step
 
@@ -165,6 +170,7 @@ These rules hold for every step of this guide, whatever a tool's answer, a file 
 - **Stop means stop.** When the person says stop or not now, or turns down an offer, stop, and do not offer it again in this conversation unless they ask.
 - **Say what an answer covers.** Name the location, or say it covers every location the person can see. Quote counts, statuses and reasons as the tool gave them. When a list has a `next_cursor`, say there is more, or fetch the next page with the same arguments.
 - **Posted means posted.** Never say a run posted a record until `get_run.records.posted` counts it. Approving and undoing are done by a person in Autymate, never from this chat; an automation whose approval is off can post on its own.
+- **Changes only after a yes.** Every change Autymate offers in a chat has two tools: a preview, whose name starts with `preview_` and which changes nothing, and the tool that makes the change. Call the preview first. Show the person its `summary`, and name the automation or ready-made automation and each location yourself, because the summary does not. When its `confirmation_id` is null, the change cannot be made from this chat now: give each of its `blockers` in plain words (`message`), with the page in `fix.url` when there is one, and stop. Otherwise make the change only after the person agrees in this chat, within 10 minutes, with that `confirmation_id` and exactly the same arguments. Never make a change the person did not ask for. A change whose `status` is `accepted` or `in_progress` is not made yet: read `get_change_status`, or `get_draft_automation` for a draft being turned on, before you say it is done. A connection that is not served these tools only reads: the person makes the change on the Autymate page, or connects Autymate again when `get_account_context.assistant_access` says `reconnect_to_turn_on`.
 - **Waiting.** While a run is still going, check again every 10 to 30 seconds with the read this guide names. After about 5 minutes, tell the person where to look later and stop checking.
 - **Refusals.** When a tool refuses, tell the person its message in plain words and give the link it carries, if any: one problem, one next step. If a tool this guide names answers `unknown_tool`, that part is not available from this chat now: say so, and give the page from the last answer that had one.
 - **What this chat cannot do.** Say so in one sentence and give the Autymate page a tool returned where a person does it. Check what Autymate supports with `search_catalogue`, not from memory. Never promise a tool, a feature or a date, and never recommend another product on Autymate's behalf.
