@@ -1,0 +1,16 @@
+{
+  "name": "autymate",
+  "displayName": "Autymate Integrations",
+  "version": "1.0.0",
+  "description": "Guides that help Claude work with your Autymate account: a first look, getting a first automation working, connecting systems, following runs and checking what needs attention. Read-only: every change is made by a person in Autymate.",
+  "author": {
+    "name": "Autymate",
+    "url": "https://www.autymate.com"
+  },
+  "homepage": "https://www.autymate.com",
+  "license": "MIT",
+  "keywords": ["autymate", "quickbooks", "accounting", "bookkeeping", "automation"],
+  "icon": "./icon.png",
+  "privacyPolicyUrl": "https://www.autymate.com/legal/privacy-policy",
+  "termsOfServiceUrl": "https://www.autymate.com/legal/terms-of-service"
+}
