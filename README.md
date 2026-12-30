@@ -52,10 +52,11 @@ settings in Claude, not by Autymate.
 
 | Part | What it is |
 |---|---|
-| `.mcp.json` | The address of Autymate's remote MCP server, `https://mcp-integrations.autymate.com/mcp`. Claude reaches your Autymate account through it, after you sign in. |
-| `skills/` | Six guides in plain Markdown. Each tells Claude which Autymate tools to use for one job, in what order, and what it must never do. The six guides read and hand over pages; none of them makes a change. |
+| The connector | The address of Autymate's remote MCP server, `https://mcp-integrations.autymate.com/mcp`. Claude reaches your Autymate account through it, after you sign in. |
+| The guides | Six guides in plain Markdown. Each tells Claude which Autymate tools to use for one job, in what order, and what it must never do. The six guides read and hand over pages; none of them makes a change. |
 
-There are no scripts, hooks, commands, agents or local servers. The plugin contains no program of its own.
+The plugin holds only text: that address and the guides. It contains no program of its own and runs nothing on your
+computer.
 
 ## The guides
 
@@ -75,22 +76,6 @@ There are no scripts, hooks, commands, agents or local servers. The plugin conta
   and turning them off also ends connections already made.
 - If you connected Claude to Autymate before changes and building were offered, connect again to be asked for
   them. Until then that connection only reads.
-
-## Installing
-
-In Claude Code, type:
-
-```
-/plugin install autymate --marketplace Autymate/Autymate-MCP
-```
-
-That form needs Claude Code 2.1.275 or later. From a shell, the same install is:
-
-```
-claude plugin install autymate --marketplace Autymate/Autymate-MCP
-```
-
-which needs Claude Code 2.1.292 or later.
 
 ## Connecting
 
@@ -174,4 +159,4 @@ Write to support@autymate.com. Autymate's privacy policy is at https://www.autym
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT.
