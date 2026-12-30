@@ -19,7 +19,7 @@ It depends on what you allow when you connect. Autymate's Connect page lists eac
   and set or remove an automation's schedule. For each change Claude must first get a preview from Autymate of what
   the change would do. A ready-made automation Claude sets up is turned on where both of its sign-ins are done and
   Autymate's checks pass. It holds every run for approval and has no schedule. Pausing stops an automation's
-  schedule and its SFTP folder pickup, if it has one. A run already going finishes, and uploading a file or pressing
+  schedule and its pickup of files from a folder, if it has one. A run already going finishes, and uploading a file or pressing
   Run now in Autymate still starts a run.
 - **Building.** Claude can build a new automation that brings an Excel or CSV file into QuickBooks Online as sales
   receipts, invoices, refund receipts, credit memos, journal entries or deposits. It creates a draft. Once you have
