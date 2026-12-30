@@ -1,7 +1,7 @@
 # Autymate Integrations for Claude
 
-This plugin connects Claude to your Autymate account and gives Claude six step-by-step guides (skills) for
-answering questions about it.
+This plugin connects Claude to your Autymate account and gives Claude ten step-by-step guides (skills) for
+working with it.
 
 Autymate runs automations that bring sales, invoices, bills and journal entries into QuickBooks Online for each of
 your business locations. With this plugin, Claude can tell you how your automations, runs and connections are
@@ -53,7 +53,7 @@ settings in Claude, not by Autymate.
 | Part | What it is |
 |---|---|
 | The connector | The address of Autymate's remote MCP server, `https://mcp-integrations.autymate.com/mcp`. Claude reaches your Autymate account through it, after you sign in. |
-| The guides | Six guides in plain Markdown. Each tells Claude which Autymate tools to use for one job, in what order, and what it must never do. The six guides read and hand over pages; none of them makes a change. |
+| The guides | Ten guides in plain Markdown. Each tells Claude which Autymate tools to use for one job, in what order, and what it must never do. Some only read and hand you the Autymate page where you act. The others can also start a run, set up, schedule or pause an automation, or build a draft and turn it on: each shows you Autymate's preview first, and goes ahead only after you agree in the chat and only where your connection allows it. |
 
 The plugin holds only text: that address and the guides. It contains no program of its own and runs nothing on your
 computer.
@@ -65,7 +65,11 @@ computer.
 | `autymate-onboarding` | A short rundown of your account: locations, connected systems, automations, what needs attention, and one next step. | "Show me around Autymate" |
 | `autymate-quickstart` | Walks you through getting one ready-made automation working at one location, up to the first record you see in QuickBooks. | "Get my sales into QuickBooks" |
 | `autymate-connect-system` | Finds which locations still need a sign-in to QuickBooks Online or another system, and gives you the pages where you sign in. | "Which stores still need QuickBooks?" |
-| `autymate-run-and-review` | Follows a run to its result and gives you the page where you review and approve it. | "I approved it, did it go through?" |
+| `autymate-set-up-ready-made` | Sets up a ready-made automation at one location or a few, after a preview you agree to. | "Set up the sales receipts automation at Dallas" |
+| `autymate-roll-out` | Rolls one ready-made automation out across many locations: where each one stands, the sign-ins still missing, one pilot location first, then batches you agree to. | "Roll this out to all our stores" |
+| `autymate-build-from-file` | Builds a draft automation from your own Excel or CSV file into QuickBooks Online, matches its columns to fields and, when nothing is left for you to choose in Autymate, can turn it on, each step after a preview you agree to. | "Build an automation from my spreadsheet" |
+| `autymate-run-and-review` | Starts a run from the chat where Autymate allows it, or gives you the page where you start it; follows the run to its result; and gives you the page where you review and approve it. | "I approved it, did it go through?" |
+| `autymate-schedule-and-pause` | Gives an automation a schedule, removes its schedule, or pauses it, after a preview you agree to. | "Run it every weekday at 6" |
 | `autymate-health-check` | Checks what needs attention across your locations, or finds out why one run failed. | "Is anything waiting on me?" |
 | `autymate-connect-assistant` | Sorts out Claude's own connection to Autymate: signing in again, another organization, what the connection may do, disconnecting. | "Autymate keeps asking me to sign in" |
 

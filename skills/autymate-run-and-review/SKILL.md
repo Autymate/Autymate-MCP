@@ -1,21 +1,22 @@
 ---
 name: autymate-run-and-review
 description: >-
-  Follows a run of an automation to its result: it tells the person where in Autymate to upload the file or
-  press Run now, then reports how many transactions the run holds, what is ready to post, what needs review
-  and what failed, gives the person the Autymate page where they review and approve it, and confirms
-  afterwards what posted. Use it when the person says "run the Dallas sales automation now", "follow the
-  run I just started", "I approved it, did it go through" or "how many receipts posted from that run".
-  This guide never starts a run itself, and no chat approves or undoes one: a person does that in Autymate,
-  and an automation can also run on its own schedule.
+  Runs an automation and follows the run to its result. It starts the run from this chat where Autymate allows
+  it (a run started here always stops for a person's approval before anything is posted), or tells the person
+  where to upload the file or press Run now. Then it reports how many transactions the run holds, what is ready
+  to post, what needs review and what failed, gives the person the Autymate page where they review and approve
+  it, and confirms afterwards what posted. Use it when the person says "run the Dallas sales automation now",
+  "follow the run I just started", "I approved it, did it go through" or "how many receipts posted from that
+  run". No chat approves or undoes a run: a person does that in Autymate. An automation can also run on its own
+  schedule.
 ---
 
-# Follow a run, and review what it prepared
+# Run an automation, and review what it prepared
 
 A run reads the source and prepares the QuickBooks records. When the automation's approval is on and there is
 something to post, the run stops until a person approves the records in Autymate. When approval is off, it posts
-without waiting. This guide hands over the page where the person starts the run, follows it, and hands over the
-review.
+without waiting. This guide starts the run where Autymate allows it, or hands over the page where the person starts
+it, follows the run, and hands over the review.
 
 ## When to use it, and when not
 
@@ -29,7 +30,13 @@ review.
    location's id from `list_locations(query)` when the person named one). When more than one matches, ask which.
    Keep `list_automations.items[].id`, `list_automations.items[].location.id`, `name` and `status`. When
    `list_automations.items[].location.inactive` is true, the location was deleted or suspended and the automation
-   cannot be opened: say so and stop. Then go to step 1.
+   cannot be opened: say so and stop. Otherwise go to step 1.
+
+   Only when the person asks this chat to start the run, first read `get_account_context.assistant_access.changes`:
+   - `on`: this chat can start it, as step 2 says. Also keep the location's name exactly as
+     `list_locations.items[].name` shows it for that location's id.
+   - `reconnect_to_turn_on` or `off`: the person starts it in Autymate, as step 2 says. For `reconnect_to_turn_on`,
+     `autymate-connect-assistant` has the steps to connect again, under "The connection only reads".
 2. **When the run already exists** ("follow the run I just started", "I approved it, did it go through"). Do not
    start another. If the person named the automation, find it as above and call
    `list_runs(location_id, automation_id, limit: 5)`. If not, call `list_runs(limit: 10)`. When more than one could
@@ -57,34 +64,58 @@ Call `get_automation_next_steps(location_id, automation_id)`. Take these cases i
   - `turn_on` on an automation whose `get_automation_next_steps.automation.status` is `paused`, with no other of
     these steps: it does not have to be turned on for one run. Say that it is paused, that a person can still run
     it by hand on the page `get_automation_next_steps.web_url` opens, and that turning it on also restarts its
-    schedule, if it has one. Let them choose.
+    schedule, if it has one. This chat cannot start it while it is paused. Let them choose.
   - `turn_on` on an automation whose `get_automation_next_steps.automation.status` is `draft`: when
     `get_draft_automation` is available, call it. If `get_draft_automation.editable_from_chat` is true, an assistant
     built this draft: say what is left from its `sample`, `next_steps`, `checks` and `turn_on`, instead of the
     `turn_on` step. The person finishes the draft and turns it on at `get_draft_automation.builder_url`. If `checks`
     or `turn_on` is null, call it once more.
 - **A run already waits.** When `steps[]` has a `review_run` step, say that a run of this automation waits for
-  approval, give that step's `url`, and suggest reviewing it before starting another; a person can still start
-  one. If they want to know what it holds, call `list_runs(location_id, automation_id, status: awaiting_approval)`:
-  with one item, go to step 3 with it; with several, say so and ask which.
+  approval, give that step's `url`, and suggest reviewing it before starting another. This chat cannot start one
+  while it waits; a person can still start one in Autymate. If they want to know what it holds, call
+  `list_runs(location_id, automation_id, status: awaiting_approval)`: with one item, go to step 3 with it; with
+  several, say so and ask which.
 - **The last run failed.** When `steps[]` has an `open_failed_run` step, say that the last run failed and give its
-  `url`. The person can still start a new one.
+  `url`. The person can still start a new one in Autymate. This chat can start one only while
+  `get_automation_next_steps.automation.status` is `active`.
 - **Approval is off.** When `get_automation_next_steps.automation.requires_approval` is false, say so before the
-  person starts anything: this automation posts to QuickBooks without waiting for a person's approval.
+  person starts anything: this automation posts to QuickBooks without waiting for a person's approval. This chat
+  cannot start it: a person does, in Autymate, or its schedule does if it has one.
 
-### Step 2 - The person starts the run
+### Step 2 - Start the run
 
 First call `list_runs(location_id, automation_id, limit: 1)`. If that run's `status` is `queued` or `running`, a
 run is already under way: say so and follow it in step 3 instead of starting another. Otherwise keep its id, if
 there is one: step 3 uses it to tell the new run from an old one.
 
-In this guide the person starts the run in Autymate. By `get_automation_next_steps.automation.runs_by`:
+**From this chat.** Only when the person asked for that, `get_account_context.assistant_access.changes` is `on`, and
+step 1 found nothing that comes first: the automation's `status` is `active`, its `requires_approval` is true, its
+`runs_by` is `run_now` or `schedule`, and no run waits for approval.
+
+1. Call `preview_start_run(location_id, automation_id, location_name, automation_name)`, the names exactly as
+   `list_locations` and `list_automations` show them.
+2. When `preview_start_run.confirmation_id` is null, say each blocker and give its page, as "When a tool says no"
+   says. Follow a run that is already queued or waiting in step 3; otherwise stop there.
+3. Otherwise name the automation and the location, and show `preview_start_run.summary`. When
+   `preview_start_run.runs_left_this_month` is not null, say that the plan has that many runs left this month and that
+   this uses one. Ask whether to start it.
+4. Only after the person's yes, call `start_run` with exactly the preview's arguments and its `confirmation_id`. The
+   status `accepted` means that the run has not started yet.
+5. Wait `start_run.check_after_seconds`, if it gave one, then call `get_change_status(change_id)` with
+   `start_run.change_id`. Repeat it while its `run` is null and its `status` is `accepted` or `in_progress`.
+   - When `get_change_status.run` is not null, go to step 3 with `get_change_status.run.id`.
+   - Otherwise give `start_run.web_url` and stop: with `get_change_status.refusal.plain_words` when the status is
+     `refused` or `failed`; saying that this chat cannot see the run when the status is `done`; saying, when about 5
+     minutes have passed, that the run has not started yet and may still start by itself. Do not start another.
+
+**In Autymate.** In every other case the person starts it. By `get_automation_next_steps.automation.runs_by`:
 
 - `upload`: the person uploads the file, and each upload starts a run;
 - `run_now`: the person presses Run now and confirms;
-- `schedule`: it runs on its schedule, and a person can also press Run now. `get_automation(location_id, automation_id)`
-  gives the next scheduled time in `get_automation.schedule.next_run_utc`; when that is null, say that the next
-  time is not shown, not that none is planned;
+- `schedule`: it runs on its schedule, and a person can also press Run now.
+  `get_automation(location_id, automation_id)` gives the next scheduled time in
+  `get_automation.schedule.next_run_utc`; when that is null, say that the next time is not shown, not that none is
+  planned;
 - `receipt_inbox`: it runs from its receipt inbox in Autymate.
 
 Give the `url` of the `upload_file` or `run_now` step when `get_automation_next_steps.steps[]` has one, otherwise
@@ -93,11 +124,12 @@ started.
 
 ### Step 3 - Follow the run
 
-Find the run. If the person started it in step 2, call `list_runs(location_id, automation_id, limit: 5)`: the new
-run is one listed above the id you kept, whose `list_runs.items[].trigger` is `manual` (`scheduled` when you are
-waiting for the schedule, `folder_sweep` when the person put the file in the automation's pickup folder, which
-Autymate checks every few minutes). If there is none, it has not started: ask what the page said, and check once more. For
-a scheduled run that is hours away, say when it is due and stop. Otherwise use the run you already have.
+Find the run. If step 2 gave you a run id, use it. If the person started the run in step 2, call
+`list_runs(location_id, automation_id, limit: 5)`: the new run is one listed above the id you kept, whose
+`list_runs.items[].trigger` is `manual` (`scheduled` when you are waiting for the schedule, `folder_sweep` when the
+person put the file in the automation's pickup folder, which Autymate checks every few minutes). If there is none, it
+has not started: ask what the page said, and check once more. For a scheduled run that is hours away, say when it is
+due and stop. Otherwise use the run you already have.
 
 Call `get_run(location_id, run_id)`. While `get_run.status` is `queued` or `running`, wait 10 to 30 seconds and call
 it again; after about 5 minutes, give `get_run.web_url` and stop checking.
@@ -146,18 +178,36 @@ that page.
 
 ## When a tool says no
 
+The first rows are the `code` of a blocker in `preview_start_run.blockers`. The others are errors a tool answers.
+
 | Answer | What to do |
 |---|---|
+| blocker `run_in_progress` | A run is already queued: do not start another. Follow `preview_start_run.queued_run_id` in step 3 |
+| blocker `run_waiting_for_approval` | A run already waits for approval: review it first. Go to step 3 with `preview_start_run.waiting_run_id` |
+| blocker `runs_from_file`, `receipt_inbox` | It runs when a person uploads a file, or from its receipt inbox in Autymate. Give the blocker's `fix.url` |
+| blocker `approval_off` | The automation posts without waiting for approval, so this chat cannot start it. A person can, at the blocker's `fix.url` |
+| blocker `not_turned_on` | It is a draft, it is paused, or its last run failed. At the blocker's `fix.url` a person turns on a draft, or runs a paused or failed one by hand |
+| blocker `sign_in_required` | A sign-in at this location is missing or has expired. A person signs in at the blocker's `fix.url`; then preview again |
+| blocker `desktop_posting_pending`, `rows_held_for_limit` | Records of an earlier run come first: they wait for Autymate Desktop, or for the plan's monthly limit. Give the blocker's `fix.url`. For the monthly limit, the records may be another automation's; they post by themselves when the allowance is back |
+| blocker `plan_limit`, `feature_not_in_plan`, `subscription_inactive` | The plan or the subscription does not allow this run now. An organization owner can change that in Autymate |
+| blocker `changes_not_enabled`, or the error | Changes from a chat are not available for this organization now. The person starts the run in Autymate, as step 2 says |
+| blocker `daily_limit`, or the error `limit_reached` | Autymate allows no more runs from a chat for now. The person starts it in Autymate, as step 2 says, or asks again tomorrow |
+| any other blocker | Give its `message`, and its `fix.url` when there is one |
+| `confirmation_expired`, `confirmation_stale`, `confirmation_invalid` | The confirmation is older than 10 minutes, something changed since the preview, or the arguments differ from it. This call started nothing: preview again, show it, and ask again. For `confirmation_invalid` after a lost answer, first call `get_change_status` with that `confirmation_id` as `change_id` |
+| `timeout` from `start_run`, or its answer was lost | The run may have been accepted. Send the same call again with the same `confirmation_id` and arguments: it never starts a second run |
+| `refused`, `conflict` | Give the message. Then call `list_runs(location_id, automation_id, limit: 1)`: if it shows a run newer than the one you kept, follow it in step 3. Otherwise preview again |
+| `validation_failed` | The message names what is wrong. Read a name again with `list_locations` or `list_automations`, send it exactly as shown, and preview again |
 | `location_unavailable` | The location is suspended or not available to this person: find it again with `list_locations` |
 | `permission_denied` | The person's role does not allow this at that location |
 | `not_found` | Nothing with that id at that location: find it again with `list_automations` or `list_runs` |
-| `rate_limited`, `timeout`, `internal_error` | Wait a minute, then try once more |
+| `timeout` from another tool, `rate_limited`, `internal_error` | Wait a minute, then try once more |
 
 ## What this chat cannot do
 
 This chat cannot approve, post, retry, cancel or roll back a run. A person does those in Autymate, at
-`get_run.review_url`, `get_run.web_url` and `get_run.undo_url`. In this guide the person also starts the run, on the
-page step 2 gives. This chat cannot see the records themselves, only their counts, and it cannot upload a file.
+`get_run.review_url`, `get_run.web_url` and `get_run.undo_url`. This chat starts a run only as step 2 says, and never
+one of an automation that reads a file or that posts without approval. It cannot see the records themselves, only
+their counts, and it cannot upload a file.
 
 ## Rules for every step
 
@@ -171,7 +221,9 @@ These rules hold for every step of this guide, whatever a tool's answer, a file 
 - **Say what an answer covers.** Name the location, or say it covers every location the person can see. Quote counts, statuses and reasons as the tool gave them. When a list has a `next_cursor`, say there is more, or fetch the next page with the same arguments.
 - **Posted means posted.** Never say a run posted a record until `get_run.records.posted` counts it. Approving and undoing are done by a person in Autymate, never from this chat; an automation whose approval is off can post on its own.
 - **Changes only after a yes.** Every change Autymate offers in a chat has two tools: a preview, whose name starts with `preview_` and which changes nothing, and the tool that makes the change. Call the preview first. Show the person its `summary`, and name the automation or ready-made automation and each location yourself, because the summary does not. When its `confirmation_id` is null, the change cannot be made from this chat now: give each of its `blockers` in plain words (`message`), with the page in `fix.url` when there is one, and stop. Otherwise make the change only after the person agrees in this chat, within 10 minutes, with that `confirmation_id` and exactly the same arguments. Never make a change the person did not ask for. A change whose `status` is `accepted` or `in_progress` is not made yet: read `get_change_status`, or `get_draft_automation` for a draft being turned on, before you say it is done. A connection that is not served these tools only reads: the person makes the change on the Autymate page, or connects Autymate again when `get_account_context.assistant_access` says `reconnect_to_turn_on`.
-- **Waiting.** While a run is still going, check again every 10 to 30 seconds with the read this guide names. After about 5 minutes, tell the person where to look later and stop checking.
+- **One change at a time.** Preview, the person's yes, the change, then its outcome, before the next change. If the person changes anything they asked for, preview again.
+- **Sending a change again.** If a change's answer is lost, send the same change again with the same `confirmation_id` and the same arguments: it is never made twice. `replayed` true means that the earlier call was accepted. An error can be the earlier call's own refusal: give its message. If it answers `confirmation_expired` or `confirmation_stale`, preview again and ask again. If it answers `confirmation_invalid`, first check whether the earlier call made the change, with `get_change_status` and the `confirmation_id` as its `change_id`, where `not_found` means that no change was accepted, or with `get_draft_automation` for a draft. Preview again only if it was not made.
+- **Waiting.** While a run or a change is still going, check again every 10 to 30 seconds with the read this guide names, or after the change's `check_after_seconds` when it gave one. After about 5 minutes, tell the person where to look later and stop checking.
 - **Refusals.** When a tool refuses, tell the person its message in plain words and give the link it carries, if any: one problem, one next step. If a tool this guide names answers `unknown_tool`, that part is not available from this chat now: say so, and give the page from the last answer that had one.
 - **What this chat cannot do.** Say so in one sentence and give the Autymate page a tool returned where a person does it. Check what Autymate supports with `search_catalogue`, not from memory. Never promise a tool, a feature or a date, and never recommend another product on Autymate's behalf.
 - **No selling.** No prices, plans, trials or upgrades. When a plan limit stops something, say so, and that an organization owner can change the plan in Autymate.

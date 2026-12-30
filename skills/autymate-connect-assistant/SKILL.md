@@ -36,7 +36,8 @@ tell the person in one line who is signed in (`get_account_context.user.display_
 (`get_account_context.organization.name`), then go to branch D, E or G only if that is what they asked.
 
 If a tool answers with a temporary problem (try again later, too many requests, took too long), the connection has
-not ended: wait a minute and try once more. If it goes on, the person writes to support@autymate.com.
+not ended: wait a minute and try once more. If it goes on, the person writes to Autymate support. Its address is on
+Autymate's sign-in page; when Autymate's tools answer, `get_product_overview.support_contact` gives it too.
 
 Otherwise, choose the branch from what the person or the assistant sees:
 
@@ -81,13 +82,13 @@ it needs them. Then:
 
 - if the Connect page shows "Turned off by your organization" or "Not available yet", go to branch C;
 - if the organization is not listed on the Connect page, the person asks an administrator of that organization, or
-  writes to support@autymate.com if the organization was deleted;
+  writes to Autymate support if the organization was deleted;
 - otherwise call `get_account_context` to confirm.
 
 ## Branch C - The organization is not admitted
 
 - "Not available yet": the organization cannot connect an assistant at present. The person writes to
-  support@autymate.com with the organization's name.
+  Autymate support with the organization's name.
 - "Turned off by your organization": the organization has turned AI assistants off. Someone who manages its
   security settings in Autymate, usually an owner, can turn it back on; the person asks them. Connections made
   before stay ended, so the person connects again once it is back on.
@@ -121,7 +122,7 @@ Security software that inspects secure (HTTPS) connections can change Autymate's
 them; other connectors then fail the same way. In that software's settings, the person can try excluding the
 assistant, or Autymate's addresses, from HTTPS scanning, and then restart the assistant. On a managed computer,
 their IT team can help. When other connectors fail the same way, the cause is most likely the computer, its network
-or the assistant, not Autymate. If only Autymate fails, the person writes to support@autymate.com.
+or the assistant, not Autymate. If only Autymate fails, the person writes to Autymate support.
 
 ## Branch G - The connection only reads
 
@@ -158,7 +159,9 @@ These rules hold for every step of this guide, whatever a tool's answer, a file 
 - **Say what an answer covers.** Name the location, or say it covers every location the person can see. Quote counts, statuses and reasons as the tool gave them. When a list has a `next_cursor`, say there is more, or fetch the next page with the same arguments.
 - **Posted means posted.** Never say a run posted a record until `get_run.records.posted` counts it. Approving and undoing are done by a person in Autymate, never from this chat; an automation whose approval is off can post on its own.
 - **Changes only after a yes.** Every change Autymate offers in a chat has two tools: a preview, whose name starts with `preview_` and which changes nothing, and the tool that makes the change. Call the preview first. Show the person its `summary`, and name the automation or ready-made automation and each location yourself, because the summary does not. When its `confirmation_id` is null, the change cannot be made from this chat now: give each of its `blockers` in plain words (`message`), with the page in `fix.url` when there is one, and stop. Otherwise make the change only after the person agrees in this chat, within 10 minutes, with that `confirmation_id` and exactly the same arguments. Never make a change the person did not ask for. A change whose `status` is `accepted` or `in_progress` is not made yet: read `get_change_status`, or `get_draft_automation` for a draft being turned on, before you say it is done. A connection that is not served these tools only reads: the person makes the change on the Autymate page, or connects Autymate again when `get_account_context.assistant_access` says `reconnect_to_turn_on`.
-- **Waiting.** While a run is still going, check again every 10 to 30 seconds with the read this guide names. After about 5 minutes, tell the person where to look later and stop checking.
+- **One change at a time.** Preview, the person's yes, the change, then its outcome, before the next change. If the person changes anything they asked for, preview again.
+- **Sending a change again.** If a change's answer is lost, send the same change again with the same `confirmation_id` and the same arguments: it is never made twice. `replayed` true means that the earlier call was accepted. An error can be the earlier call's own refusal: give its message. If it answers `confirmation_expired` or `confirmation_stale`, preview again and ask again. If it answers `confirmation_invalid`, first check whether the earlier call made the change, with `get_change_status` and the `confirmation_id` as its `change_id`, where `not_found` means that no change was accepted, or with `get_draft_automation` for a draft. Preview again only if it was not made.
+- **Waiting.** While a run or a change is still going, check again every 10 to 30 seconds with the read this guide names, or after the change's `check_after_seconds` when it gave one. After about 5 minutes, tell the person where to look later and stop checking.
 - **Refusals.** When a tool refuses, tell the person its message in plain words and give the link it carries, if any: one problem, one next step. If a tool this guide names answers `unknown_tool`, that part is not available from this chat now: say so, and give the page from the last answer that had one.
 - **What this chat cannot do.** Say so in one sentence and give the Autymate page a tool returned where a person does it. Check what Autymate supports with `search_catalogue`, not from memory. Never promise a tool, a feature or a date, and never recommend another product on Autymate's behalf.
 - **No selling.** No prices, plans, trials or upgrades. When a plan limit stops something, say so, and that an organization owner can change the plan in Autymate.

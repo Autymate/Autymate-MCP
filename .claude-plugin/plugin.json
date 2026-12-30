@@ -1,8 +1,8 @@
 {
   "name": "autymate",
   "displayName": "Autymate Integrations",
-  "version": "1.1.1",
-  "description": "Guides that help Claude work with your Autymate account: a first look, getting a first automation working, connecting systems, following runs and checking what needs attention. The guides read and hand you the Autymate page where you act. Where you allow it when you connect, Claude can also make a small set of changes and build draft automations through Autymate's tools, each after a preview.",
+  "version": "1.2.0",
+  "description": "Guides that help Claude work with your Autymate account: a first look, getting a first automation working, connecting systems, following runs and checking what needs attention. Claude reads, and hands you the Autymate page where you act. Where you allow it when you connect, the guides also set up a ready-made automation, start a run, schedule or pause an automation, and build a draft from a file and turn it on, each only after a preview you agree to.",
   "author": {
     "name": "Autymate",
     "url": "https://www.autymate.com"
