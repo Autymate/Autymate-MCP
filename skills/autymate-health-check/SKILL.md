@@ -1,7 +1,7 @@
 ---
 name: autymate-health-check
 description: >-
-  Checks how the person's Autymate setup is doing and finds out why something failed: a health check across
+  Checks how the person's Autymate account is doing and finds out why something failed: a health check across
   every location they can see (sign-ins that stopped working, failed runs, scheduled runs that did not
   start, runs waiting for review or approval, set-ups not finished), or a diagnosis of one run or one
   automation that is not running, with the reason in plain words and the Autymate page that fixes it. Use

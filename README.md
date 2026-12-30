@@ -147,7 +147,7 @@ which assistant, whether it was refused for lack of access, the organization, th
 the call. Search words and answers are not recorded there. The audit log also shows when a change was made, or
 refused after Autymate accepted it. Autymate keeps its own record of each change Claude asks for, from its preview
 to its outcome. For most changes it holds the names of the automation or location Claude sent. Someone with access
-to the audit log, by default an owner, can read the log in Autymate under Setup > Organization > Audit.
+to the audit log, by default an owner, can read the log in Autymate, on the organization's Audit page.
 
 ## Disconnecting
 

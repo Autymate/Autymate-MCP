@@ -44,7 +44,7 @@ each run for a person's approval in Autymate, and has no schedule.
 
 Call `search_catalogue(kind: ready_made, limit: 50)` with no `query`: it lists the ready-made automations. Choose the
 one whose `search_catalogue.items[].name`, `summary` and `source_names` fit, and whose `availability` is `available`.
-If two fit, ask which. Keep its `search_catalogue.items[].key`: it is the `template_key`.
+If two fit, ask which. Keep its `key`, from `search_catalogue.items[]`: it is the `template_key`.
 
 Call `get_ready_made_automation(template_key)`. When `get_ready_made_automation.selected_source` is not the person's
 source, call it again with `source_system` set to that source's `get_ready_made_automation.sources[].system_key`.
@@ -67,7 +67,7 @@ Keep that `system_key`, and read:
    reads the same source into the same QuickBooks connection is left as it is. One that reads another source does not
    stop the set-up: the location would have two, so ask whether the person wants that.
 3. **The two connections.** Call `list_connections(limit: 50)`, and while `list_connections.next_cursor` is not null,
-   call it again with `cursor`. The source is the item whose `list_connections.items[].system.key` is the
+   call it again with `cursor`. The source is the item whose `key`, under `list_connections.items[].system`, is the
    `system_key` from step 1. The destination is the item whose key is `quickbooks-online`. Keep each
    `list_connections.items[].id`. If two items match one side, give both `name` values and ask which.
 4. **A system with no item on any page.** The organization has not added it. Call
@@ -189,7 +189,7 @@ The first rows are the `code` of a preview's blocker; then a location's `skip_re
 | blocker `changes_not_enabled`, or the error | Changes from a chat are not available for this organization now. `autymate-quickstart` hands over the pages where the person sets it up |
 | blocker `daily_limit`, or the error `limit_reached` | Autymate allows no more set-ups from a chat for now. The person sets it up on the ready-made automation's page, or asks again tomorrow |
 | blocker `too_many_open_previews` | Too many previews are open. Wait up to 10 minutes for them to expire, then preview again |
-| blocker `source_connection_not_usable` | First check the id: it must be the `id` of the `list_connections` item whose `system.key` is the source's. If there is no such item, the system is not added yet: step 2, point 4. Do not give this blocker's `fix.url`: it opens the ready-made page, not the place to add the system |
+| blocker `source_connection_not_usable` | First check the id: it must be the `id` of the `list_connections` item whose system `key` is the source's. If there is no such item, the system is not added yet: step 2, point 4. Do not give this blocker's `fix.url`: it opens the ready-made page, not the place to add the system |
 | blocker `destination_connection_not_usable` | The same check, for `quickbooks-online` |
 | blocker `not_offered_for_source` | This automation does not read that system. `get_ready_made_automation.sources[]` lists the ones it reads; back to step 1 |
 | blocker `item_type_required` | Ask `service` or `non_inventory` (step 3), then preview again with `new_item_type` |

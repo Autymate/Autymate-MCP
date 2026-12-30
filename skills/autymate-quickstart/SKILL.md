@@ -36,8 +36,8 @@ else waits until that works. This guide reads and hands over pages; the person d
 
 Ask only what is still missing, in one message:
 
-- Where does the data start: a spreadsheet or file export (Excel or CSV), or a system such as a point of sale, and
-  which one?
+- Where does the data start: a spreadsheet or a file saved from another system (Excel or CSV), or a system such as a
+  point of sale, and which one?
 - What should it become in QuickBooks Online: for example a sales receipt for each sale, one journal entry a day, or
   invoices?
 
@@ -51,9 +51,9 @@ what they want. If two fit, ask which, with one sentence each. When a source nam
 If none fits:
 
 - Call `search_catalogue(query, kind: source)` with the system's name; the search matches the words as written, in
-  names, keys and summaries. If its `availability` is `coming_soon`, or it is not listed, say so in one sentence,
-  with no date. If the system can export a spreadsheet or a CSV file, a ready-made automation that reads a file may
-  do.
+  names, keys and summaries. If its `availability` is `coming_soon`, or it is not listed, say so in one sentence, with
+  no date. If the system can save its data as a spreadsheet or a CSV file, a ready-made automation that reads a file
+  may do.
 - From the person's own Excel or CSV file, this chat can build a draft automation for sales receipts, invoices,
   refund receipts, credit memos, journal entries or deposits when
   `get_account_context.assistant_access.building` is `on`: `autymate-build-from-file` does that.
@@ -79,12 +79,12 @@ not the person's, call it again with `source_system` set to the person's `system
 ### Step 4 - Sign-ins first
 
 Two systems must be signed in at the location: the source, whose key is the `system_key` from step 3, and
-QuickBooks Online, whose key is the `search_catalogue.items[].key` of the item named QuickBooks Online that
+QuickBooks Online, whose key is the `key` of the `search_catalogue.items[]` item named QuickBooks Online that
 `search_catalogue(query: "QuickBooks Online", kind: destination)` returns.
 
 Call `list_connections(location_id, limit: 50)`, and while `list_connections.next_cursor` is not null, call it again
-with `cursor`. For each of the two systems, find the items whose `list_connections.items[].system.key` is its key,
-and read `list_connections.items[].status_at_location`. One item that is `connected` is enough:
+with `cursor`. For each of the two systems, find the items whose `key`, under `list_connections.items[].system`, is
+its key, and read `list_connections.items[].status_at_location`. One item that is `connected` is enough:
 
 - `connected`: nothing to do;
 - `needs_attention`: the person signs in again on the page `list_connections.items[].web_url` opens;

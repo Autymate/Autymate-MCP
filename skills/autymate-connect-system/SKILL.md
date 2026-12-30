@@ -28,14 +28,14 @@ the result.
 ## Before you start
 
 1. **Which system.** Call `search_catalogue(query, limit: 50)` with the system's name. Keep the
-   `search_catalogue.items[].key` of an item whose `kind` is `source` or `destination`. A `ready_made` item is an
+   `key` of a `search_catalogue.items[]` item whose `kind` is `source` or `destination`. A `ready_made` item is an
    automation, not a system.
    - If one item's `name` is exactly what the person said, take it. If several names fit (two products of one
      maker, or an online and a desktop edition), ask which one the person uses.
    - `availability` `coming_soon`: say in one sentence that it cannot be connected yet, with no date.
    - No `source` or `destination` listed: the search matches the words as written, so try once more with a shorter
      or fuller name. If there is still none, say that Autymate does not list it.
-   - In both of those cases, if the system can export a spreadsheet or a CSV file, a file source may serve.
+   - In both of those cases, if the system can save its data as a spreadsheet or a CSV file, a file source may serve.
    - An Excel or CSV file source has no account to sign in to. Adding it once for the organization usually
      connects every location, and the file itself is uploaded to the automation, not here.
 2. **Which locations.** The ones the person named: `list_locations(query)`, and when two match, ask which. For
@@ -48,7 +48,7 @@ the result.
 
 For every location at once, call `list_connections(limit: 50)` with no `location_id`, and while
 `list_connections.next_cursor` is not null, call it again with `cursor`. Look for the items whose
-`list_connections.items[].system.key` is the key:
+`key`, under `list_connections.items[].system`, is the key:
 
 - **No page has one.** The organization has not added the system yet, so no location has it: say so. If the
   person only asked which locations need it, offer the page and wait. Otherwise skip the rest of this step: call

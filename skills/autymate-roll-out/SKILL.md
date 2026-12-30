@@ -35,8 +35,8 @@ in a new chat.
    In the last two cases, say so once and go on read-only: this guide still shows where the roll-out stands, gives the
    sign-in pages and follows the progress. A person then does each set-up in Autymate, as steps 2 and 4 say.
 2. **Which ready-made automation.** Call `search_catalogue(kind: ready_made, limit: 50)` with no `query`, and choose
-   one whose `name`, `summary` and `source_names` fit what the person wants. If two fit, ask which. Keep its
-   `search_catalogue.items[].key`: it is the `template_key`. If the person only asks how far the roll-out has got, go
+   one whose `name`, `summary` and `source_names` fit what the person wants. If two fit, ask which. Keep its `key`,
+   from `search_catalogue.items[]`: it is the `template_key`. If the person only asks how far the roll-out has got, go
    to step 1 now. Do points 3 to 5 only when locations are to be set up.
 3. **What it needs.** Call `get_ready_made_automation(template_key)`. If `get_ready_made_automation.sources[]` lists
    more than one system, ask which one the stores use and call it again with `source_system`. Tell the person what it
@@ -45,9 +45,9 @@ in a new chat.
    `new_item_type` is then `service` or `non_inventory`.
 4. **The two connections.** Call `list_connections(limit: 50)`, and while `list_connections.next_cursor` is not null,
    call it again with `cursor`. Find the source by the `system_key` from point 3, and QuickBooks Online by the key
-   `quickbooks-online`, in `list_connections.items[].system.key`. Keep each `list_connections.items[].id`: these are
-   the organization's connections, and the same two ids serve every location of a batch, although each location has
-   its own sign-in under them.
+   `quickbooks-online`, in the `key` under `list_connections.items[].system`. Keep each `list_connections.items[].id`:
+   these are the organization's connections, and the same two ids serve every location of a batch, although each
+   location has its own sign-in under them.
    - A system has no item: the organization has not added it yet. Go to `autymate-connect-system`, then come back.
    - A system has two items: the organization holds two connections of it. Give both `name` values and ask which one
      these stores use. Stores that use different ones go in different batches.
